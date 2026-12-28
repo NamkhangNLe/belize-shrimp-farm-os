@@ -15,17 +15,17 @@ Goal: industry-level feature parity without buying industry software or locking 
 ## Tomota (Vietnam)
 - What they do: shrimp management app, size/count/event/inventory logs, price and profit forecasts, reports. S3 smartphone counting boxes: count, weight, size variation, gut fullness from phone camera. A3 water-sample measurement box.
 - How we do it ourselves: sampling logs with per-cast counts, camera light-box samples, inventory and harvest records. Profit forecast from biomass range x price scenarios, with uncertainty shown.
-- Gap to close: computer-vision count/size/gut-fullness model trained on Anand's own sample photos. His farm data becomes the training set, which competitors cannot copy.
+- Gap to close: computer-vision count/size/gut-fullness model trained on the farm's own sample photos. His farm data becomes the training set, which competitors cannot copy.
 
 ## AQ1 Systems (Australia, BioMar)
 - What they do: SF200 sonic feeding controller, smart hydrophones wireless to 250m, four feeding zones, ponds to 10 ha, smart feeders with distributor, wireless aerator controller, analytics. Import records roughly $13,300-$17,000 per system unit.
 - How we do it ourselves: same architecture at pilot scale for a fraction: hydrophone + gateway classification + relay aerator control. Skip their price tier entirely.
-- Gap to close: multi-zone feeding orchestration, only if Anand's ponds are large enough to need zones.
+- Gap to close: multi-zone feeding orchestration, only if the farm's ponds are large enough to need zones.
 
 ## aquaManager / broader aquaculture platforms
 - What they do: multi-species farm management, inventory, feeding, health, traceability, reporting, mostly quote-based enterprise pricing.
 - How we do it ourselves: shrimp-specific and small-farm-specific beats generic enterprise. Traceability log from stocking to harvest is already the biosecurity + harvest record.
-- Gap to close: export-grade traceability reports if Anand sells to buyers who require them.
+- Gap to close: export-grade traceability reports if the farmer sells to buyers who require them.
 
 ## Feature parity checklist
 
@@ -39,10 +39,10 @@ Already in our software:
 Gateway/hardware phase:
 - Continuous DO/pH/temp/salinity sensing, offline aerator fail-safe
 - Muse Gadgets pairing: Pi Linux SDK gateway, ESP32 pond nodes
-- Alerts to Anand's Muse, daily brief
+- Alerts to the farmer's Muse, daily brief
 - QR/NFC pond tags, worker sub-accounts
 - Hydrophone appetite signal, feeder control after proof
-- Camera count/size model from Anand's samples
+- Camera count/size model from farm samples
 
 Deliberately skipped for now:
 - Buying JALA/Eruvaka/Tomota/AQ1 software or locked dashboards
@@ -52,4 +52,4 @@ Deliberately skipped for now:
 
 ## The moat
 
-Software parity is now cheap; we built the management layer in minutes. The defensible parts are calibration data from real harvests, hardware that survives a full crop in saltwater, offline reliability, farmer trust, and distribution through Anand in Belize. Competitors sell dashboards. We sell survival and feed-conversion outcomes, with Muse as the operator layer no incumbent has.
+Software parity is now cheap; we built the management layer in minutes. The defensible parts are calibration data from real harvests, hardware that survives a full crop in saltwater, offline reliability, farmer trust, and distribution through the pilot farm in Belize. Competitors sell dashboards. We sell survival and feed-conversion outcomes, with Muse as the operator layer no incumbent has.
