@@ -120,3 +120,18 @@ def traceability_passport(crop: dict) -> dict:
         "complete": all(crop.get(f) for f in fields),
         "note": "QR-linked buyer passport; gaps shown, never invented",
     }
+
+
+def squeeze_ranking(levers: list[dict]) -> list[dict]:
+    """Rank profit levers by marginal $/acre net of test cost.
+
+    Each lever: name, gain_per_acre, cost_per_acre, acres. Honest at n=0:
+    caller supplies estimates; ranking is arithmetic, not farm proof.
+    """
+    ranked = []
+    for lever in levers:
+        net_per_acre = lever["gain_per_acre"] - lever["cost_per_acre"]
+        ranked.append({**lever, "net_per_acre": net_per_acre,
+                       "net_total": net_per_acre * lever.get("acres", 1),
+                       "breakeven_gain_per_acre": lever["cost_per_acre"]})
+    return sorted(ranked, key=lambda item: -item["net_per_acre"])

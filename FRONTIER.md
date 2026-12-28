@@ -151,3 +151,143 @@ Behind on deployment: no live sensors or API deployed, no autofeeder or
 acoustic hardware integrated, no farm data, users, or Belize service
 network. Parity becomes real after Pi plus handheld plus first buoy are
 live and one harvest calibrates the estimates.
+
+## Deep CS architecture
+
+As deep CS as a farm can usefully carry, each layer profit-gated and honest
+at n=0:
+
+- **Distributed offline sync / event sourcing:** Pi, phone, and buoys are
+  edge writers. Append-only event log, idempotency keys, SHA-256 checksums,
+  vector-clock style ordering per pond, conflict-free corrections as new
+  versions, outbox with retry/backoff and dead-letter queue. Internet loss
+  loses nothing; sync resumes and deduplicates.
+- **Stream processing:** sensor and record streams windowed by pond and
+  hour; dawn-window aggregates, rate-of-change alarms, late/out-of-order
+  data handled by event time, not arrival time.
+- **Digital twin:** per-pond state estimator (live count, mean weight, size
+  spread, oxygen, algae, health) updated by every observation, simulated
+  forward under feed/aerate/treat scenarios before money is spent.
+- **MPC optimization/control:** model-predictive control over feed ration,
+  aeration, and water exchange with hard safety constraints; deterministic
+  local fail-safe always overrides the optimizer.
+- **Computer vision:** camera count/size/gut-fullness, algae color, surface
+  behavior; farm-labeled fine-tuning, sampling uncertainty explicit.
+- **Acoustic ML:** hydrophone feeding-click classification against tray and
+  growth labels, aerator-noise robust, pond-specific.
+- **Spatial GP / 3D:** Gaussian-process oxygen and algae surfaces over pond
+  bathymetry, uncertainty widening away from stations; 3D map shows where
+  we know and where we guess.
+- **Bayesian experimental design:** next sample, station, or test-small
+  intervention chosen by expected information gain per dollar.
+- **Causal inference:** intervention effects estimated with confounders
+  logged (weather, density, feed lot), difference-in-differences across
+  ponds where possible; correlation never sold as cause.
+- **Anomaly detection:** chemistry, appetite, mortality, and behavior
+  anomalies flagged against pond-specific baselines, days before visible
+  outbreak where the signal exists.
+- **Lineage and checksums:** every estimate traces to source records,
+  model version, and calibration state; checksums verified on backup
+  restore, because an untested backup is not a backup.
+- **APIs:** ingestion, records, estimates, alerts, and export APIs with
+  per-device credentials, least-privilege roles, and audit log.
+- **Security:** encrypted transport, signed device messages, role-based
+  access, secrets never in repo or chat, public demo data separated from
+  private farm data, anonymized public copy.
+
+```mermaid
+flowchart TB
+  E[Edge: phone, handheld, buoys, camera, hydrophone] --> L[Append-only event log on Pi]
+  L --> S[Stream processing: windows, alarms]
+  S --> T[Digital twin per pond]
+  T --> O[MPC + economics optimizer]
+  O --> D[Decision: feed / aerate / treat / spend?]
+  D --> H[Harvest truth at drain]
+  H --> T
+  L --> B[Backup: USB + cloud DB + sheet/export]
+```
+
+## For the farmer's father: experience is the prior
+
+Respectful framing, because it is true: decades of pond experience are the
+prior every model starts from, not something software replaces. The handheld
+meter does not argue with his eye; it checks the eye at dawn, station by
+station, and records where the eye was right. Sensors are never pushed
+head-on: sensorless records first, handheld proof second, buoys only when
+the numbers show yield or profit left on the table. Every step is priced,
+test-small, and reversible. The pitch is yield and profit per acre with
+less guesswork and less hand work, proven on one pond before any scale-up.
+
+Plain summary: We write down what the pond does every day, measure oxygen
+by hand at the same spots, and learn from each harvest how good our guesses
+were. That means less wasted feed, fewer dawn oxygen crashes, and more
+shrimp sold per acre. Nothing expensive is bought until a small test proves
+it pays.
+
+Resumen en espanol: Anotamos lo que hace el estanque cada dia, medimos el
+oxigeno a mano en los mismos puntos y aprendemos de cada cosecha que tan
+buenas fueron nuestras estimaciones. Asi se desperdicia menos alimento, hay
+menos caidas de oxigeno al amanecer y se venden mas camarones por acre.
+No se compra nada caro hasta que una prueba pequena demuestre que paga.
+
+## Outside the box, profit-gated
+
+- **Satellite algae/weather:** free or cheap imagery for bloom and rainfall
+  context before buying drone time.
+- **Insurance:** parametric weather/disease cover priced from farm records;
+  records lower premiums only if the insurer credits them, verified first.
+- **Carbon/mangrove:** mangrove buffer and effluent quality as possible
+  credit or buyer-premium assets; eligibility and measurement cost checked
+  before any claim.
+- **Cooperative biosecurity:** neighboring farms share anonymized disease
+  alerts and bulk-buy feed/gear; trust and data rules agreed up front.
+- **Robotics sampling:** floating sampler or camera raft only if hand
+  sampling labor and error cost more than the robot.
+- **Solar aeration:** solar plus battery aeration where grid/generator cost
+  per oxygen-hour beats it on measured numbers.
+- **Supplier A/B:** feed, post-larvae, and chemical suppliers tested
+  pond-vs-pond with causal logging, winner gets volume.
+- **Market timing:** size-class price curves, buyer calendars, and cash
+  timing joined to harvest optimizer; sell the size the market pays for.
+
+## Profit squeeze ranking
+
+Every lever ranked by marginal dollars per acre, break-even, and
+test-small design. Illustrative ordering until farm numbers land; the
+ranking recomputes from real costs, prices, and survival.
+
+| Lever | Squeeze | Break-even test |
+|---|---|---|
+| Feed waste / FCR | Ration from biomass posterior + appetite | kg feed saved vs sampling cost |
+| Dawn survival | Handheld transect, then buoys, fail-safe aeration | One crash avoided vs meter/node cost |
+| Energy | Aerator scheduling, solar where priced right | $/oxygen-hour vs crash risk |
+| Harvest timing/size | Drain at price-optimal size class | Extra kg and price vs mortality/hold cost |
+| Labor | Routed dawn checks, transect order, task log | Hours saved vs record time |
+| Chemicals/treatments | Priced bets, test-small ponds | Yield gain range vs treatment cost |
+| Cash timing | Feed/PL purchase timing, buyer terms | Interest/discount vs storage risk |
+| Buyer premium | Traceability passport, size consistency | Premium/kg vs record cost |
+| Insurance/credits | Records-backed cover, mangrove/carbon | Premium/credit vs measurement cost |
+
+## Business OS
+
+Running the farm as a business, Muse briefs on cadence:
+
+- **Ops cadence:** dawn check, daily rounds, weekly pond review, crop
+  post-mortem at drain, season planning.
+- **Cashflow:** feed, post-larvae, energy, labor, chemicals, sales; cash
+  surprises flagged before they land, purchase timing optimized.
+- **Inventory:** feed lots, chemicals, spare probes, fuel; reorder points
+  from usage, not memory.
+- **Labor:** routed tasks, completion log, hand-work hours per pond.
+- **Sales:** buyer list, size-class prices, lot traceability, terms.
+- **Suppliers:** A/B results, prices, reliability, volume decisions.
+- **Compliance:** biosecurity, effluent, export and buyer requirements,
+  records generated from daily logs.
+- **Risk register:** disease, oxygen, weather, price, cash, equipment;
+  each with owner, trigger, and pre-agreed response.
+- **KPI dashboard:** survival, kg/acre, FCR, profit/crop, dawn crashes,
+  hand-work hours, cash position; demo labeled, real data only when real.
+- **Decision log:** every priced bet, decision, and outcome; posterior ROI
+  updates so the farm learns what actually pays.
+- **Muse briefs:** daily plain-language brief, weekly squeeze ranking,
+  harvest readiness and break-even summary; Spanish summary available.

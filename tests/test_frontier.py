@@ -65,3 +65,13 @@ if __name__ == "__main__":
             fn()
             print(f"PASS {name}")
     print("all frontier tests passed")
+
+
+def test_squeeze_ranking():
+    from frontier.modules import squeeze_ranking
+    ranked = squeeze_ranking([
+        {"name": "labor", "gain_per_acre": 50, "cost_per_acre": 40, "acres": 10},
+        {"name": "feed", "gain_per_acre": 300, "cost_per_acre": 50, "acres": 10},
+    ])
+    assert ranked[0]["name"] == "feed"
+    assert ranked[0]["net_total"] == 2500
