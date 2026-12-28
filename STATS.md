@@ -16,7 +16,7 @@ The farm improves by measured experiments, not opinions. Every model, feeding ru
 ## Hill-climbing loop
 
 1. **Baseline first.** Current practice measured for at least one pond/crop before changing anything. No baseline, no claim.
-2. **One change at a time where possible:** feeding ration rule, aeration threshold, sampling frequency, estimator prior. Paired ponds when Anand has enough ponds: treatment vs control, same stocking, same feed.
+2. **One change at a time where possible:** feeding ration rule, aeration threshold, sampling frequency, estimator prior. Paired ponds when the farmer has enough ponds: treatment vs control, same stocking, same feed.
 3. **Pre-register the decision rule.** Example: adopt new ration rule if FCR improves at least 5% with survival not worse, over one full crop. Decide the bar before seeing results.
 4. **Sequential monitoring, honest uncertainty.** Bayesian posterior on effect size updated weekly; no peeking-and-stopping on noise. Small pond counts mean wide intervals, reported as such.
 5. **Keep, revert, or iterate.** Winners become farm default and the new baseline. Losers are recorded with data, not quietly forgotten. Every crop ends with a calibration update to the estimator.
@@ -29,6 +29,6 @@ The farm improves by measured experiments, not opinions. Every model, feeding ru
 - **Multi-farm:** hierarchical meta-learning across farms, regional disease anomaly detection, benchmark distributions for survival/FCR by density and season.
 - **Always:** holdout by crop, never random-split time series leakage; calibration plots for uncertainty ranges; drift detection on sensors before blaming shrimp.
 
-## What hill climbing buys Anand
+## What hill climbing buys the farmer
 
-Competitors ship a fixed product. Anand's farm gets measurably better every crop: tighter biomass ranges, earlier oxygen warnings, lower FCR, higher survival, and a written record of what worked in his water. That compounding, farm-specific statistical edge is the frontier, and Muse is what makes running it practical for a small farm.
+Competitors ship a fixed product. the farm gets measurably better every crop: tighter biomass ranges, earlier oxygen warnings, lower FCR, higher survival, and a written record of what worked in his water. That compounding, farm-specific statistical edge is the frontier, and Muse is what makes running it practical for a small farm.
