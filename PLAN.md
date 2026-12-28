@@ -16,9 +16,9 @@ Yes, sensors work on 10 acres. One sensor does not. The design changes from pond
 
 ## Sequence
 
-- Phase 0 sensorless: phone records, experience priors, economics bets, harvest calibration. Zero hardware, dad approved by default.
-- Phase 1 handheld transect: we can supply the meter, farmer permission only, compare readings to his eye.
-- Phase 2 pilot nodes: 3-5 buoys on the highest-risk pond, Pi gateway, Starlink or cellular backhaul, local fail-safes.
+- Phase 0 Pi from day one + sensorless: Raspberry Pi Muse Gadget at farmhouse, weather, camera snapshots, daily brief, record reminders, phone records, experience priors, economics bets, harvest calibration. No pond sensors, visibility starts immediately, honest limit: no live pond telemetry yet.
+- Phase 1 handheld transect: we can supply the meter, farmer permission only, readings entered to Pi/software, compare to his eye.
+- Phase 2 pilot nodes: 3-5 buoys plug into same Pi, Starlink or cellular backhaul, local fail-safes.
 - Phase 3 scale: zones, feeders, acoustic appetite, multi-pond benchmarking.
 
 Constraint respected: no sensors forced, every step priced, experience validated rather than replaced.
