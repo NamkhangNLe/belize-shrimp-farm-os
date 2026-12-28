@@ -1,0 +1,47 @@
+import sys,os,json,tempfile,sqlite3
+sys.path.insert(0,os.path.join(os.path.dirname(__file__),".."))
+from gateway.store import Store
+from gateway.sync import SyncClient
+from gateway.commands import aerator_failsafe,daily_brief
+from ml.models import *
+def tmp(): return os.path.join(tempfile.mkdtemp(),"farm.db")
+def test_append_idempotent_no_loss():
+    s=Store(tmp()); a=s.append("rounds",{"x":1},idempotency_key="k1")
+    b=s.append("rounds",{"x":1},idempotency_key="k1")
+    assert not a["duplicate"] and b["duplicate"] and s.count()==1
+def test_append_only_triggers():
+    s=Store(tmp()); s.append("rounds",{"x":1},idempotency_key="k1")
+    for sql in ["UPDATE records SET kind='y'","DELETE FROM records"]:
+        try: s.db.execute(sql); s.db.commit(); assert False
+        except sqlite3.Error: s.db.rollback()
+    c=s.correct("k1",{"x":2}); assert s.count()==2  # correction = new version, original kept
+def test_offline_queue_duplicate_sync_deadletter():
+    s=Store(tmp()); s.append("feed",{"kg":10},idempotency_key="k1")
+    seen=[]
+    def ok(body): seen.append(body["idempotency_key"]); return {"ok":True}
+    assert SyncClient(s,ok).push_pending()["sent"]==1
+    assert SyncClient(s,ok).push_pending()["sent"]==0  # duplicate sync sends nothing
+    s.append("feed",{"kg":5},idempotency_key="k2")
+    def fail(body): raise RuntimeError("offline")
+    for i in range(5): SyncClient(s,fail,max_attempts=5).push_pending(now=10**10+i*10000)
+    assert s.db.execute("SELECT COUNT(*) c FROM dead_letter").fetchone()["c"]==1
+    assert s.count()==2  # dead-letter never deletes record
+def test_crash_recovery_checksums_backup_export():
+    path=tmp(); s=Store(path); s.append("transect",{"do":3.6},idempotency_key="k1")
+    s.db.close(); s2=Store(path)  # reopen = crash recovery via WAL
+    assert s2.count()==1 and s2.verify_checksums()==[] and len(s2.pending())==1
+    out=path+".json"; assert s2.export_json(out)==1 and json.load(open(out))[0]["payload"]["do"]==3.6
+    assert os.path.exists(s2.backup(path+".bak"))
+def test_ml():
+    assert bayesian_calibration([])["state"]=="collecting"
+    c=bayesian_calibration([0.83]); assert 0.83<c["factor"]<1.0  # shrunk to prior
+    b=biomass_filter([(6.7,0.4)],6.5); assert b["ci90_kg"][0]<b["kg"]<b["ci90_kg"][1]
+    near=gp_do([(0.1,0.5,5.8)],(0.1,0.5)); far=gp_do([(0.1,0.5,5.8)],(0.95,0.95))
+    assert far["sd"]>near["sd"] and 0<=far["p_below_4"]<=1
+    assert conformal_interval(100,[5,-8,3])["hi"]>100
+    assert economics_bet(300,20,80,6.0,1000)["decision"]=="test_small"
+    assert economics_bet(300,20,80,6.0,100)["decision"]=="skip_cash"
+    assert demo()["synthetic"] is True
+def test_failsafe_brief():
+    assert aerator_failsafe(3.6)["blocked_off"] is True
+    assert daily_brief(Store(tmp()))["pending_sync"]==0
