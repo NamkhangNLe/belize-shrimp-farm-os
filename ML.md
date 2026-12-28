@@ -37,3 +37,13 @@ Each pond and crop teaches correction factors: cast-net bias, tray bias, acousti
 - No model claims accuracy before harvest validation. Estimates ship with uncertainty ranges and signal provenance.
 - Life-critical oxygen fail-safes are deterministic local rules, never ML, never cloud-dependent.
 - Small data first: Bayesian priors, state-space models, and calibration before deep learning. Deep models earn their place when farm data volume supports them.
+
+## Frontier module models
+
+Spatial Gaussian-process algae/oxygen risk, camera count/size sampling
+posteriors, acoustic appetite classification, eDNA anomaly joining,
+constrained feed ration optimization, aerator energy scheduling under a
+deterministic local fail-safe, harvest timing/price bets with break-even
+kg, and biosecurity risk scoring are stubbed with honest collecting states
+in `frontier/modules.py` and specified in [FRONTIER.md](FRONTIER.md).
+No model claims farm-trained accuracy at n=0.

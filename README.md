@@ -92,3 +92,16 @@ Estimated $1,500-$2,500 installed per pond for the pilot. Buy-vs-build alternati
 
 - Muse Gadgets SDK: https://github.com/meta/muse-gadget-sdk
 - Gadgets: https://gadgets.muse.ai
+
+## Frontier modules, built ahead
+
+Bathymetry/algae spatial map, camera sampling, acoustic feeding, eDNA
+disease workflow, feed/aerator/harvest optimizers, biosecurity neighbor
+alerts, labor routing, and buyer traceability are designed and stubbed in
+[FRONTIER.md](FRONTIER.md) with tested code in `frontier/modules.py`.
+Honest state: n=0 farm data, every module reports `collecting` until pond
+records and drained-harvest ground truth validate it. Goal is a successful,
+profiting farm, judged on survival, harvest kg/acre, FCR, profit per crop,
+dawn crashes, hand work, and cash surprises. API/plug-and-play sensor
+diagrams and the levels buy list (Level 0 Pi visibility, Level 1 handheld,
+Level 2 buoys, Level 3 control/frontier) are in FRONTIER.md.

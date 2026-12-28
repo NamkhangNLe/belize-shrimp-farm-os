@@ -53,3 +53,13 @@ flowchart TB
 flowchart LR
   Cost --> ExpectedGain[Expected yield gain range] --> BreakEven[Break-even kg] --> Decision{Do / skip / test small} --> Outcome --> Posterior[Updated ROI model]
 ```
+
+## Frontier sequence
+
+After Pi visibility (Phase 0), handheld transect (Phase 1), and buoys
+(Phase 2), frontier modules unlock in payback order: bathymetry/algae map,
+camera sampling, acoustic feeding, eDNA workflow, feed/aerator/harvest
+optimizers, biosecurity alerts, labor routing, traceability. See
+[FRONTIER.md](FRONTIER.md) for module designs, API/plug-and-play sensor
+connection diagrams, and the levels buy list with gates. Each module is
+collecting at n=0 until farm data and harvest truth validate it.

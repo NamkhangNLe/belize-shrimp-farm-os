@@ -1,0 +1,67 @@
+"""Frontier module tests: honest n=0 collecting, safety bounds, priced bets."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from frontier.modules import (  # noqa: E402
+    acoustic_appetite, aerator_decision, algae_crash_risk, biosecurity_alert,
+    camera_sample, edna_risk, feed_ration_kg, harvest_bet, labor_route,
+    traceability_passport,
+)
+
+
+def test_collecting_at_n0():
+    assert algae_crash_risk(30, None, n=0).status == "collecting"
+    assert acoustic_appetite(50, n=0).status == "collecting"
+    assert edna_risk(1, 4, n=0).status == "collecting"
+    assert camera_sample(20, 10, 40000, n=0).status == "collecting"
+
+
+def test_camera_interval_widens():
+    est = camera_sample(20, 10, 40000, n=5)
+    assert est.value == 80000
+    assert est.low < est.value < est.high
+
+
+def test_feed_oxygen_safety():
+    full = feed_ration_kg(1000, 3.0, dawn_do_forecast=6.0)
+    halved = feed_ration_kg(1000, 3.0, dawn_do_forecast=3.0)
+    assert full.value == 30.0
+    assert halved.value == 15.0
+
+
+def test_aerator_failsafe_local():
+    assert aerator_decision(3.9)["aerators_on"] is True
+    assert aerator_decision(4.1)["aerators_on"] is False
+    assert aerator_decision(3.9)["source"] == "local_fail_safe"
+
+
+def test_harvest_bet_breakeven():
+    est = harvest_bet(500, 6.0, hold_cost=1000, mortality_risk_pct=2,
+                      standing_kg=10000)
+    assert est.value == 500 * 6.0 - 1000 - 10000 * 0.02 * 6.0
+    assert "break-even" in est.note
+
+
+def test_labor_route_dawn_first():
+    tasks = [{"kind": "feeding", "risk": 0.9}, {"kind": "dawn_check", "risk": 0.1}]
+    assert labor_route(tasks)[0]["kind"] == "dawn_check"
+
+
+def test_traceability_gaps_explicit():
+    passport = traceability_passport({"stocking_date": "2027-01-01"})
+    assert passport["complete"] is False
+    assert passport["harvest_lot"] is None
+
+
+def test_biosecurity_score_bounded():
+    assert biosecurity_alert(10, 10).value == 1.0
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print(f"PASS {name}")
+    print("all frontier tests passed")
