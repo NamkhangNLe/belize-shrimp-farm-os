@@ -291,3 +291,36 @@ Running the farm as a business, Muse briefs on cadence:
   updates so the farm learns what actually pays.
 - **Muse briefs:** daily plain-language brief, weekly squeeze ranking,
   harvest readiness and break-even summary; Spanish summary available.
+
+## AI frontier farm roadmap
+
+How this becomes an AI frontier farm, level by level, each level gated on
+profit and proof, human approval always on spend, treatment, and harvest:
+
+| Level | Farm state | AI state | Gate to next |
+|---|---|---|---|
+| 0 Record | Phone/Pi records, experience priors | Daily brief, economics bets | 30+ days records, no data loss |
+| 1 Measure | Handheld transect, camera samples | Spatial GP map, dawn-risk forecast | Transect proves variation/crashes |
+| 2 Sense | 3-5 buoys, local fail-safe | Stream alarms, digital twin v1 | One crash avoided or feed saved > node cost |
+| 3 Estimate | Acoustic + vision + eDNA workflows | Biomass posterior, anomaly detection | Harvest calibration error shrinking |
+| 4 Optimize | Feed/aerator/harvest optimizers, MPC | Contextual bandit, causal A/B | FCR/survival/profit beats prior crop |
+| 5 Autonomy, human-approved | Closed-loop suggestions, routed labor | Bayesian experiment design, twin scenarios | Human approves every spend/treatment/drain |
+| 6 Network | Multi-farm biosecurity, benchmarking | Meta-learning across ponds/farms | Opt-in anonymized, regional early warning |
+
+**Data flywheel:** records and sensors feed the digital twin; twin scenarios
+price each decision; harvest truth calibrates every estimator; calibrated
+estimates improve feeding, aeration, and timing; better survival and FCR
+produce more ground truth and more profit to fund the next level. The
+flywheel only spins with real data: at n=0 it is design, not proof.
+
+**Digital twin:** per-pond hidden state (count, weight, spread, oxygen,
+algae, health) with uncertainty, simulated forward under interventions
+before money moves. **Autonomy boundary:** AI recommends and routes,
+deterministic fail-safes protect oxygen, humans approve spend, treatments,
+stocking, and harvest. **Benchmark:** every crop scored against prior crop
+and published vendor claims on survival, kg/acre, FCR, profit, dawn
+crashes, and estimate error at drain. **Publishable:** anonymized methods,
+calibration curves, and negative results are publishable research assets;
+farm identity and private data never publish without operator consent.
+Profit gates decide every level: no level scales because it is frontier,
+only because the last level paid.
