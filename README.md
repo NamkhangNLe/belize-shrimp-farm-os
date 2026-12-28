@@ -1,6 +1,6 @@
-# Anand Belize Farm
+# Belize Shrimp Farm OS
 
-Shrimp farm management software for Anand's farm in Belize, with Muse as the operating layer above custom hardware.
+Shrimp farm management software for a shrimp farm in Belize, with Muse as the operating layer above custom hardware.
 
 A shrimp pond is a partially observable biological system with delayed, noisy signals and catastrophic downside. You feed based on a guessed population, algae and bacteria swing oxygen overnight, disease can wipe the crop, and the truth only arrives when you drain the pond. This project makes the invisible estimable, then learns from every harvest how wrong the estimate was.
 
@@ -35,17 +35,17 @@ ESP32 sensor nodes  --->  Raspberry Pi gateway --+-- local offline fail-safe rul
                               |
                               |  Muse Gadgets Linux Device SDK
                               v
-                        Anand's Muse  (alerts, decisions, daily brief)
+                        the farmer's Muse  (alerts, decisions, daily brief)
                               |
                               v
                         This software  (records, estimates, calibration)
 ```
 
-- **Raspberry Pi on the farm** runs Meta's open-source [Muse Gadgets SDK](https://github.com/meta/muse-gadget-sdk) Linux Device SDK, turning the Pi into a Muse gadget paired to Anand's own Muse. Pairing: SDK token from gadgets.muse.ai, then Muse app Settings > Devices with Allow community devices enabled.
+- **Raspberry Pi on the farm** runs Meta's open-source [Muse Gadgets SDK](https://github.com/meta/muse-gadget-sdk) Linux Device SDK, turning the Pi into a Muse gadget paired to the farmer's own Muse. Pairing: SDK token from gadgets.muse.ai, then Muse app Settings > Devices with Allow community devices enabled.
 - **ESP32 nodes** at ponds use the Gadgets ESP32 SDK to wire sensors and actuators to Muse.
 - **Local fail-safes run on the farm, offline.** If dissolved oxygen drops below threshold, the gateway turns aerators on immediately, with no dependence on internet or Muse reachability. Shrimp die in hours without oxygen, so the life-critical loop never waits on the cloud.
 - **Muse is the decision layer above the hardware:** monitoring, alerting, biomass calibration, harvest planning, and a daily brief in plain language.
-- **Sensor-agnostic:** if Anand already owns industry sensors, we hook into those instead of replacing them. The device registry records brand, model, parameters, continuous vs handheld, connectivity, and power for whatever he reports.
+- **Sensor-agnostic:** if the farmer already owns industry sensors, we hook into those instead of replacing them. The device registry records brand, model, parameters, continuous vs handheld, connectivity, and power for whatever he reports.
 
 ## What the software does
 
@@ -56,13 +56,13 @@ ESP32 sensor nodes  --->  Raspberry Pi gateway --+-- local offline fail-safe rul
 - **Truth tab, the centerpiece:** when a pond is drained, actual harvest count and weight score the prediction. The farm learns its calibration factor pond by pond, and the software ranks which signal to trust next. Uncertainty shrinks every crop.
 - **Harvest and drain planning:** readiness scoring and a drain checklist.
 - **Biosecurity log:** disease events, treatments, pond-to-pond and farm-to-farm spread prevention.
-- **Hardware tab:** the Muse-as-OS blueprint, competitor and adoption landscape, phased pilot plan, device registry, and a copy-ready hardware list to email Anand.
+- **Hardware tab:** the Muse-as-OS blueprint, competitor and adoption landscape, phased pilot plan, device registry, and a copy-ready hardware list to email the farmer.
 
-The app starts empty. Demo data is opt-in, clearly labeled, and removable. No invented records are ever presented as Anand's real farm data.
+The app starts empty. Demo data is opt-in, clearly labeled, and removable. No invented records are ever presented as the farm's real farm data.
 
 ## Hardware pilot, one pond
 
-Provisional until Anand reports what sensors he already has:
+Provisional until the farmer reports what sensors he already has:
 
 - Raspberry Pi (gateway + Muse Gadgets Linux SDK) with waterproof enclosure
 - ESP32 sensor node(s) for pond-side sensing and relay control
@@ -79,14 +79,14 @@ Estimated $1,500-$2,500 installed per pond for the pilot. Buy-vs-build alternati
 1. **Instrument one pond cheap.** DO, pH, temperature, salinity, gateway, aerator fail-safe, sampling kit.
 2. **Fuse signals.** DO curve + feed response + cast-net + camera into one uncertainty range per pond.
 3. **Harvest ground truth.** Drained count and weight calibrate the estimate. Learn the pond's correction factor.
-4. **Expand pond by pond,** then multi-farm benchmarking and biosecurity early warning across Belize farms. Anand is distribution and trust.
+4. **Expand pond by pond,** then multi-farm benchmarking and biosecurity early warning across Belize farms. The pilot farmer is distribution and trust.
 
 ## Status
 
 - Management software built and verified desktop and phone (390px), empty by default with labeled demo.
 - This repo is the public home for the project explanation, hardware plan, and gateway software.
-- Waiting on Anand: what sensors he already has, pond count and size, species, power and internet reliability, who records data, harvest history.
-- Next: email Anand the hardware list and setup steps once the sensor answer lands.
+- Waiting on the farm operator: what sensors he already has, pond count and size, species, power and internet reliability, who records data, harvest history.
+- Next: email the farmer the hardware list and setup steps once the sensor answer lands.
 
 ## Links
 
