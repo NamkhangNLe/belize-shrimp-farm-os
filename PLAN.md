@@ -22,3 +22,34 @@ Yes, sensors work on 10 acres. One sensor does not. The design changes from pond
 - Phase 3 scale: zones, feeders, acoustic appetite, multi-pond benchmarking.
 
 Constraint respected: no sensors forced, every step priced, experience validated rather than replaced.
+
+## Diagrams
+
+### System architecture
+```mermaid
+flowchart LR
+  A[Hand records + phone observations] --> D[Software records]
+  B[Handheld DO transect stations] --> D
+  C[3-5 floating sensor buoys] --> G[Raspberry Pi gateway]
+  G --> M[Muse operator]
+  D --> E[ML estimates + uncertainty]
+  M --> E
+  E --> F[Decision: feed / aerate / treat / spend?]
+  F --> H[Harvest truth at drain]
+  H --> E
+```
+
+### 10-acre sampling map
+```mermaid
+flowchart TB
+  I[Inlet station] --- C[Center station] --- F[Far corner station]
+  A[Aerator flow station] --- C
+  T[Feeding zone station] --- C
+  C -. uncertainty widens away from stations .-> U[Spatial model map]
+```
+
+### Economics bet
+```mermaid
+flowchart LR
+  Cost --> ExpectedGain[Expected yield gain range] --> BreakEven[Break-even kg] --> Decision{Do / skip / test small} --> Outcome --> Posterior[Updated ROI model]
+```
