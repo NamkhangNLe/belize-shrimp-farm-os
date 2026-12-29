@@ -32,12 +32,22 @@ class Store:
         self.db.execute("PRAGMA busy_timeout=30000")
         self.db.executescript(SCHEMA); self.db.commit()
     def append(self,kind,payload,pond_id=None,ts=None,observer=None,source="phone",idempotency_key=None,supersedes=None,version=1):
-        key=idempotency_key or str(uuid.uuid4()); ts=ts or time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
+        key=idempotency_key or str(uuid.uuid4())
+        ts_supplied=ts is not None
+        ts=ts or time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
         cs=row_checksum(kind,pond_id,ts,observer,source,payload,version,supersedes)
         row=self.db.execute("SELECT * FROM records WHERE idempotency_key=?",(key,)).fetchone()
         if row:
-            # Same key + same content = duplicate. Same key, different content = conflict, never swallow.
-            if row["checksum"]==cs or (json.loads(row["payload"])==payload and row["kind"]==kind):
+            # Same key + same content = duplicate. Compare every field explicitly;
+            # ts only when caller supplied it (auto-ts differs on a legit retry).
+            # A reused key for another pond/observer/source/version is a conflict,
+            # never a silent duplicate that drops that pond's record.
+            same=(row["kind"]==kind and row["pond_id"]==pond_id
+                  and row["observer"]==observer and row["source"]==source
+                  and json.loads(row["payload"])==payload
+                  and row["version"]==version and row["supersedes"]==supersedes
+                  and (not ts_supplied or row["ts"]==ts))
+            if same:
                 return {"id":row["id"],"idempotency_key":key,"duplicate":True}
             raise IdempotencyConflict(f"idempotency_key {key!r} already used with different content")
         rid=str(uuid.uuid4())
@@ -116,3 +126,5 @@ class Store:
     def count(self,pond_id=None):
         if pond_id is None: return self.db.execute("SELECT COUNT(*) c FROM records").fetchone()["c"]
         return self.db.execute("SELECT COUNT(*) c FROM records WHERE pond_id=?",(pond_id,)).fetchone()["c"]
+
+    def close(self): self.db.close()

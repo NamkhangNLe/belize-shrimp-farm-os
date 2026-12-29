@@ -69,12 +69,6 @@ def test_squeeze_ranking():
     assert ranked[0]["net_total"] == 2500
 
 
-if __name__ == "__main__":
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            print(f"PASS {name}")
-    print("all frontier tests passed")
 
 
 
@@ -101,3 +95,39 @@ def test_audit_p0_regressions():
         {"name": "cheap", "gain_per_acre": 100, "cost_per_acre": 10, "acres": 1}])
     assert ranked[0]["name"] == "cheap"  # ROI beats raw net/acre
     assert traceability_passport({})["baha_registration"] is None
+
+
+def test_review_regressions():
+    import time
+    from frontier.modules import squeeze_ranking
+    # bad types / clock skew fail ON, never crash, never off
+    assert aerator_decision("err")["aerators_on"] is True
+    assert aerator_decision(True)["aerators_on"] is True
+    assert aerator_decision(6.0, reading_ts=time.time()+3600)["aerators_on"] is True
+    assert aerator_decision(6.0, reading_ts="err")["aerators_on"] is True
+    # NaN never bypasses feed/algae safety
+    f=feed_ration_kg(1000, 3.0, float("nan")); assert f.value==0.0 and f.status=="alert"
+    a=algae_crash_risk(float("nan"), 5.5, n=20); assert a.status=="alert" and a.value is None
+    assert algae_crash_risk(30, float("nan"), n=20).status=="alert"
+    assert feed_ration_kg(1000, 3.0, 6.0, nh3_mg_l=float("nan")).status=="alert"
+    # edna lethal validation
+    for bad in (-1, 11):
+        try: edna_risk(1, 10, n=5, lethal_positive_targets=bad); assert False
+        except ValueError: pass
+    # zero-cost loss ranks below a real win; zero-cost gain still first
+    ranked=squeeze_ranking([
+        {"name":"loss","gain_per_acre":-50,"cost_per_acre":0,"acres":1},
+        {"name":"win","gain_per_acre":100,"cost_per_acre":10,"acres":1}])
+    assert ranked[0]["name"]=="win" and ranked[-1]["name"]=="loss"
+    ranked=squeeze_ranking([
+        {"name":"win","gain_per_acre":100,"cost_per_acre":10,"acres":1},
+        {"name":"free","gain_per_acre":50,"cost_per_acre":0,"acres":1}])
+    assert ranked[0]["name"]=="free"
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print(f"PASS {name}")
+    print("all frontier tests passed")

@@ -84,3 +84,33 @@ def test_audit_p0_regressions():
     assert bayesian_calibration([1.0])["ci90"][1]-bayesian_calibration([1.0])["ci90"][0]>0.2
     assert conformal_interval(100,[5,-8,3])["state"]=="collecting"
     assert biomass_filter([(6.7,0.4)],6.5)["kg"]>biomass_filter([(6.7,0.4)],6.5)["median_kg"]
+
+def test_review_regressions():
+    import time
+    from gateway.store import IdempotencyConflict
+    from gateway.commands import aerator_failsafe as af, water_quality_alerts
+    # reused key, same payload/kind, different pond = conflict, P2 not dropped silently
+    s=Store(tmp()); s.append("feed",{"kg":10},pond_id="P1",idempotency_key="k1")
+    try: s.append("feed",{"kg":10},pond_id="P2",idempotency_key="k1"); assert False
+    except IdempotencyConflict: pass
+    assert s.count()==1
+    # exact retry (auto-ts) still duplicate; differing observer/source also conflict
+    assert s.append("feed",{"kg":10},pond_id="P1",idempotency_key="k1")["duplicate"]
+    for kw in ({"observer":"x"},{"source":"sms"}):
+        try: s.append("feed",{"kg":10},pond_id="P1",idempotency_key="k1",**kw); assert False
+        except IdempotencyConflict: pass
+    # bad types / future ts fail ON
+    assert af("err")["aerators_on"] and af(True)["aerators_on"]
+    assert af(6.0,reading_ts=time.time()+3600)["aerators_on"]
+    assert af(6.0,reading_ts="err")["aerators_on"]
+    assert water_quality_alerts(do_mg_l="err")
+    # conformal alpha-aware min n; biomass variance guards
+    assert conformal_interval(100,[1]*10,alpha=0.05)["state"]=="collecting"
+    assert conformal_interval(100,[1]*19,alpha=0.05)["state"]=="conformal"
+    assert conformal_interval(100,[1]*9,alpha=0.1)["state"]=="conformal"
+    for bad in ([(6.7,0)],[(6.7,-1)],[(float("nan"),0.4)]):
+        try: biomass_filter(bad,6.5); assert False
+        except ValueError: pass
+    try: biomass_filter([(6.7,0.4)],6.5,prior_var=0); assert False
+    except ValueError: pass
+    s.close()

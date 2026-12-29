@@ -15,8 +15,12 @@ def bayesian_calibration(ratios,prior_mean=1.0,prior_weight=2.0):
 def biomass_filter(signals,prior_log_kg,prior_var=1.0):
     """signals: list of (log_kg_estimate, variance). Inverse-variance fusion (not a
     Kalman filter: no growth/mortality dynamics yet). kg = lognormal mean."""
+    if not math.isfinite(prior_log_kg) or not math.isfinite(prior_var) or prior_var<=0:
+        raise ValueError("prior_log_kg finite and prior_var > 0 required")
     prec=1/prior_var; mean=prior_log_kg*prec
     for est,var in signals:
+        if not math.isfinite(est) or not math.isfinite(var) or var<=0:
+            raise ValueError("signal estimates finite and variances > 0 required")
         prec+=1/var; mean+=est/var
     mean/=prec; var=1/prec
     return {"kg":math.exp(mean+var/2),"median_kg":math.exp(mean),"log_kg":mean,"sd_log":math.sqrt(var),
@@ -35,11 +39,13 @@ def gp_do(stations,query,length_scale=0.35,noise=0.05,prior=5.0):
     return {"do":mean,"sd":sd,"p_below_4":0.5*(1+math.erf((4-mean)/(sd*math.sqrt(2))))}
 # --- Conformal intervals from past residuals
 def conformal_interval(prediction,residuals,alpha=0.1):
+    if not 0<alpha<1: raise ValueError("alpha within (0,1) required")
     if not residuals: return {"lo":prediction*0.6,"hi":prediction*1.4,"state":"collecting","n":0}
-    if len(residuals)<9:  # split conformal at alpha=0.1 needs n>=9
+    min_n=math.ceil(1/alpha)-1  # finite-sample coverage: alpha=0.1 -> 9, 0.05 -> 19
+    if len(residuals)<min_n:
         q=max(abs(r) for r in residuals)
         return {"lo":prediction-q,"hi":prediction+q,"state":"collecting","n":len(residuals),"q":q,
-                "note":"n<9: max-residual band, not conformal"}
+                "note":f"n<{min_n} for alpha={alpha}: max-residual band, not conformal"}
     s=sorted(abs(r) for r in residuals)
     idx=min(len(s)-1,math.ceil((len(s)+1)*(1-alpha))-1)
     q=s[idx]; return {"lo":prediction-q,"hi":prediction+q,"state":"conformal","n":len(s),"q":q}

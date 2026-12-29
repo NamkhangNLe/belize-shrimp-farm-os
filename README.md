@@ -72,7 +72,13 @@ Provisional until the farmer reports what sensors he already has:
 - Calibration solutions and a spare DO probe
 - Sampling kit: known-area cast net, hanging scale, phone camera light box for count/size photos
 
-Pilot cost reconciled: 1-pond Tier B optical kit ~$1,300-1,549 landed Belize (customs/GST incl., verify); 3-5 buoys at $1,000-1,500 each = $3,000-7,500 per 10-acre pond before spares/consumables. Galvanic probes (Atlas etc.) drift/biofoul in saltwater: optical RS-485 preferred for buoys. Buy-vs-build alternative: quote Eruvaka PondGuard Neo + PondMother + ShrimpTalk only if they service Belize and share data/API access. Skip AQ1 at pilot scale on price, and skip handheld-only meters like JALA Baruno (IDR 38,888,888) because spot checks do not protect oxygen at 4 AM.
+Pilot cost reconciled: 1-pond Tier B optical kit ~$1,300-1,549 landed Belize (customs/GST incl., verify); 3-5 buoys at $1,000-1,500 each = $3,000-7,500 per 10-acre pond before spares/consumables. Tier B BOM (1 pond, planning prices, verify before buying): RS485 optical DO+temp
+probe ~$364; 2x CT clamps ~$41; 100W solar + 20Ah LiFePO4 + controller ~$300;
+ESP32 4G board ~$30; SMS alarm RTU ~$82; IP67 enclosure ~$39; surge protector
+~$78; zero solution ~$18; mounting/siren/sealing ~$85. US hardware ~$1,037;
+landed Belize ~$1,300-1,549 after freight, duty (~13%), environmental tax (3%),
+GST (12.5%) — broker/HS-code dependent, LiFePO4 ships ocean or sourced locally.
+Galvanic probes (Atlas etc.) drift/biofoul in saltwater: optical RS-485 preferred for buoys. Buy-vs-build alternative: quote Eruvaka PondGuard Neo + PondMother + ShrimpTalk only if they service Belize and share data/API access. Skip AQ1 at pilot scale on price, and skip handheld-only meters like JALA Baruno (IDR 38,888,888) because spot checks do not protect oxygen at 4 AM.
 
 ## Phased plan
 

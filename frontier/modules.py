@@ -21,6 +21,10 @@ class Estimate:
     note: str
 
 
+def _finite(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
 def _collecting(module: str, n: int, note: str) -> Estimate:
     return Estimate(module, None, None, None, n, "collecting", note)
 
@@ -28,11 +32,17 @@ def _collecting(module: str, n: int, note: str) -> Estimate:
 def algae_crash_risk(secchi_cm: float, dawn_do_mg_l: float | None, n: int = 0) -> Estimate:
     """Spatial algae/oxygen risk placeholder; needs transect history."""
     # Hard DO override: clear water never masks suffocating shrimp, any n.
-    if dawn_do_mg_l is not None and math.isfinite(dawn_do_mg_l) and dawn_do_mg_l < 4.5:
+    if dawn_do_mg_l is not None and not _finite(dawn_do_mg_l):
+        return Estimate("bathymetry_algae", None, None, None, n, "alert",
+                        "invalid dawn DO reading: aerators ON, check probe")
+    if not _finite(secchi_cm) or secchi_cm < 0:
+        return Estimate("bathymetry_algae", None, None, None, n, "alert",
+                        "invalid Secchi reading: re-measure, do not trust risk score")
+    if dawn_do_mg_l is not None and dawn_do_mg_l < 4.5:
         risk = 0.95 if dawn_do_mg_l < 3.5 else 0.75
         return Estimate("bathymetry_algae", risk, risk - 0.05, 1.0, n, "alert",
                         f"dawn DO {dawn_do_mg_l} mg/L override: aerate now")
-    if n < 14 or dawn_do_mg_l is None or not math.isfinite(dawn_do_mg_l):
+    if n < 14 or dawn_do_mg_l is None:
         return _collecting("bathymetry_algae", n, "needs 14+ transect days with dawn DO")
     risk = max(0.0, min(1.0, max(0.0, (40 - secchi_cm) / 40) + (5 - dawn_do_mg_l) / 5))
     return Estimate("bathymetry_algae", risk, max(0.0, risk - 0.2), min(1.0, risk + 0.2),
@@ -65,6 +75,8 @@ def edna_risk(positive_targets: int, total_targets: int, n: int = 0,
               lethal_positive_targets: int = 0) -> Estimate:
     if total_targets <= 0 or not 0 <= positive_targets <= total_targets:
         raise ValueError("0 <= positive <= total and total > 0 required")
+    if not 0 <= lethal_positive_targets <= total_targets:
+        raise ValueError("0 <= lethal_positive_targets <= total required")
     if lethal_positive_targets > 0:  # AHPND/WSSV: never diluted across benign targets
         return Estimate("edna", 1.0, 0.9, 1.0, n, "alert",
                         "lethal pathogen positive: quarantine + confirmatory PCR now")
@@ -79,8 +91,15 @@ def feed_ration_kg(biomass_kg: float, ration_pct: float, dawn_do_forecast: float
                    n: int = 0, temp_c: float | None = None, nh3_mg_l: float | None = None,
                    no2_n_mg_l: float | None = None, molting: bool = False) -> Estimate:
     """Ration with hard oxygen/biology safety constraints; human approves."""
-    if biomass_kg < 0 or not 0 <= ration_pct <= 10:
+    if not _finite(biomass_kg) or biomass_kg < 0 or not _finite(ration_pct) or not 0 <= ration_pct <= 10:
         raise ValueError("biomass >= 0 and ration_pct within 0-10 required")
+    if not _finite(dawn_do_forecast):
+        return Estimate("feed_optimizer", 0.0, 0.0, 0.0, n, "alert",
+                        "invalid dawn DO forecast: no feed until DO verified, aerators ON")
+    for _name, _v in (("nh3_mg_l", nh3_mg_l), ("no2_n_mg_l", no2_n_mg_l), ("temp_c", temp_c)):
+        if _v is not None and not _finite(_v):
+            return Estimate("feed_optimizer", 0.0, 0.0, 0.0, n, "alert",
+                            f"invalid {_name} reading: no feed until verified")
     if nh3_mg_l is not None and nh3_mg_l > 0.05:
         return Estimate("feed_optimizer", 0.0, 0.0, 0.0, n, "alert",
                         "NH3-N >0.05 toxic: no feed until water exchanged")
@@ -106,20 +125,12 @@ def feed_ration_kg(biomass_kg: float, ration_pct: float, dawn_do_forecast: float
 def aerator_decision(do_mg_l, threshold: float = 4.0, off_threshold: float = 4.5,
                      was_on: bool = False, reading_ts=None, now=None,
                      max_age_s: float = 900) -> dict:
-    """Deterministic local fail-safe. Never ML, never cloud-dependent.
-    Fails ON on NaN/None/stale; hysteresis stops relay chatter. Additive only:
-    no automated shutoff authority over manual override. DO>5 safe target,
-    4.0 is danger line, <3.0 acute."""
-    invalid = do_mg_l is None or (isinstance(do_mg_l, float) and not math.isfinite(do_mg_l))
-    stale = reading_ts is not None and ((now or time.time()) - reading_ts) > max_age_s
-    if invalid or stale:
-        return {"aerators_on": True, "aerator": "on", "blocked_off": True,
-                "do_mg_l": do_mg_l, "threshold": threshold, "off_threshold": off_threshold,
-                "source": "local_fail_safe", "alert": "invalid/stale DO: aerators ON, check probe"}
-    on = do_mg_l < threshold or (was_on and do_mg_l <= off_threshold)
-    return {"aerators_on": on, "aerator": "on" if on else "auto", "blocked_off": on,
-            "do_mg_l": do_mg_l, "threshold": threshold, "off_threshold": off_threshold,
-            "source": "local_fail_safe"}
+    """Delegate to the one canonical fail-safe in gateway.commands (no duplicate
+    logic to drift). Fails ON on invalid/stale/clock-skewed readings."""
+    from gateway.commands import aerator_failsafe
+    return aerator_failsafe(do_mg_l, threshold=threshold, off_threshold=off_threshold,
+                            was_on=was_on, reading_ts=reading_ts, now=now,
+                            max_age_s=max_age_s)
 
 
 def harvest_bet(expected_kg_gain: float, price_per_kg: float, hold_cost: float,
@@ -178,5 +189,11 @@ def squeeze_ranking(levers: list[dict], cash_available: float | None = None) -> 
                        "roi": (net_per_acre / lever["cost_per_acre"]) if lever["cost_per_acre"] else None,
                        "feasible": cash_available is None or capital <= cash_available,
                        "breakeven_gain_per_acre": lever["cost_per_acre"]})
-    # Feasible first, then ROI: $10/ac for $90 beats $5,000/ac for $100 when cash is scarce.
-    return sorted(ranked, key=lambda i: (not i["feasible"], -(i["roi"] if i["roi"] is not None else 9e9)))
+    # Feasible first, then ROI: $10/ac for $90 beats $5,000/ac for $100 when cash
+    # is scarce. Zero-cost only wins when gain is positive; a zero-cost loss
+    # ranks last, never first.
+    def _score(i):
+        if i["roi"] is not None:
+            return i["roi"]
+        return 9e9 if i["gain_per_acre"] > 0 else -9e9
+    return sorted(ranked, key=lambda i: (not i["feasible"], -_score(i)))
