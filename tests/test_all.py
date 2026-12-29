@@ -45,3 +45,42 @@ def test_ml():
 def test_failsafe_brief():
     assert aerator_failsafe(3.6)["blocked_off"] is True
     assert daily_brief(Store(tmp()))["pending_sync"]==0
+
+def test_audit_p0_regressions():
+    import math, time
+    from gateway.store import IdempotencyConflict
+    from gateway.commands import aerator_failsafe as af, water_quality_alerts, pond_status
+    path=tmp(); s=Store(path); s.append("feed",{"kg":10},pond_id="P1",idempotency_key="dup",observer="dad")
+    # idempotency conflict raises, identical duplicate ok
+    try: s.append("feed",{"kg":999},pond_id="P1",idempotency_key="dup"); assert False
+    except IdempotencyConflict: pass
+    # backup actually readable with records (WAL)
+    bak=path+".bak"; s.backup(bak)
+    assert sqlite3.connect(bak).execute("SELECT COUNT(*) FROM records").fetchone()[0]==1
+    # sync carries id + supersedes; correction preserves observer/ts, no branching
+    c=s.correct("dup",{"kg":11}); bodies=[]
+    SyncClient(s,lambda b: bodies.append(b) or {"ok":True}).push_pending()
+    corr=[b for b in bodies if b["version"]==2][0]
+    assert corr["supersedes"]=="dup" and corr["id"] and corr["observer"]=="dad"
+    try: s.correct("dup",{"kg":12}); assert False
+    except ValueError: pass
+    # full-row checksum catches metadata tamper
+    s.db.execute("DROP TRIGGER no_update_records"); s.db.execute("UPDATE records SET pond_id='WRONG' WHERE idempotency_key='dup'"); s.db.commit()
+    assert "dup" in s.verify_checksums()
+    # aerator fails ON: NaN/None/stale; hysteresis holds on until >4.5
+    assert af(float("nan"))["aerators_on"] and af(None)["blocked_off"]
+    assert af(6.0,reading_ts=time.time()-10000)["aerators_on"]
+    assert af(4.2,was_on=True)["aerators_on"] and not af(4.2,was_on=False)["aerators_on"]
+    assert not af(4.6,was_on=True)["aerators_on"]
+    assert pond_status(s,"P1")["records"]>=1 and pond_status(s,"ZZZ")["records"]==0
+    assert water_quality_alerts(nh3_mg_l=0.2,alkalinity_mg_l=50,ph_am=7.0,ph_pm=8.5)
+    # csv export + dead-letter replay
+    assert s.export_csv(path+".csv")>=1
+    s.append("feed",{"kg":1},idempotency_key="k9")
+    for i in range(5): SyncClient(s,lambda b: (_ for _ in ()).throw(RuntimeError("x"))).push_pending(now=10**10+i*10000)
+    assert s.dead_letters() and s.replay_dead_letter("k9")
+    # ml honesty
+    assert bayesian_calibration([1.0])["state"]=="collecting"
+    assert bayesian_calibration([1.0])["ci90"][1]-bayesian_calibration([1.0])["ci90"][0]>0.2
+    assert conformal_interval(100,[5,-8,3])["state"]=="collecting"
+    assert biomass_filter([(6.7,0.4)],6.5)["kg"]>biomass_filter([(6.7,0.4)],6.5)["median_kg"]

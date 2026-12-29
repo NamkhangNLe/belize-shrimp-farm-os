@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.bak
+.env
+*.env*
+*secret*
+*.pem
+*.key
+farm.db*
+exports/

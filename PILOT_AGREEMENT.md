@@ -1,0 +1,3 @@
+# Pilot agreement (template, unsigned)
+
+Scope: 1 pond, 1 crop, sensorless/handheld baseline first. Safety: fail-safe additive only, manual override always, NO automated aerator shutoff authority, hardwired alarm/siren + SMS. Liability: no consequential crop-loss liability; farmer retains husbandry decisions. Data: farm owns raw records, CSV/SQLite export anytime; anonymized benchmark use only with written opt-in. Success metric agreed before stocking (survival/FCR/profit vs baseline/control). Farmers $0 upfront; outcome share capped, only after measured profit. Exit: remove kit, data export handed over.

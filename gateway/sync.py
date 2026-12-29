@@ -6,7 +6,7 @@ class SyncClient:
     def push_pending(self,now=None):
         sent=failed=0
         for rec in self.store.pending(now=now):
-            body={"idempotency_key":rec["idempotency_key"],"kind":rec["kind"],"pond_id":rec["pond_id"],
+            body={"id":rec["id"],"supersedes":rec["supersedes"],"idempotency_key":rec["idempotency_key"],"kind":rec["kind"],"pond_id":rec["pond_id"],
                   "ts":rec["ts"],"observer":rec["observer"],"source":rec["source"],
                   "payload":json.loads(rec["payload"]),"checksum":rec["checksum"],"version":rec["version"]}
             try:

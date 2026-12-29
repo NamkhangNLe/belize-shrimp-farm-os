@@ -1,0 +1,3 @@
+# Business basics (template)
+
+Per-pond/crop P&L: PL, feed (~50-60% cost), BEL electricity + diesel/generator, labor, lime/probiotics, ice/processing, transport, mortality/shrink, DFC debt service, 3-4 month cash trough before harvest. Markets: domestic + tourism jumbo vs export/co-op aggregation; price by size class. Regulatory: Aquaculture Development Act Cap. 204:01 licence, BAHA disease/HACCP/export, DOE effluent licence. Models: farm-first profit, services/HaaS, buyer-readiness; Belize alone is not a SaaS TAM. Pricing: $0 upfront pilot, capped outcome share after measured profit. Support: who cleans probes/resets gear at 2 AM, WhatsApp/offline-first intake (EN/ES).
