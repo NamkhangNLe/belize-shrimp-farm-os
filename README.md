@@ -6,7 +6,7 @@ A shrimp pond is a partially observable biological system with delayed, noisy si
 
 ## The five problems this is built around
 
-1. **Shrimp are super sensitive to disease and water quality.** Small swings in dissolved oxygen, pH, temperature, or salinity stress the animals and open the door to disease. In Belize, Early Mortality Syndrome cut national production by over 95% in 2015, so biosecurity is not paperwork here, it is survival.
+1. **Shrimp are super sensitive to disease and water quality.** Small swings in dissolved oxygen, pH, temperature, or salinity stress the animals and open the door to disease. In Belize, Early Mortality Syndrome cut national production by ~94% after 2015 (EMS), so biosecurity is not paperwork here, it is survival.
 2. **Harvest means draining the whole pond.** Shrimp hide, so the only reliable count comes at drain. Every number before that day is an estimate.
 3. **Feeding response is a false positive.** Farmers judge growth by whether shrimp come to the feed tray, but shrimp coming to eat only proves they are hungry and alive, not how many there are or how fast they are growing. Pond studies put feeding-response error at 16-49%.
 4. **Algae and grass steal oxygen.** Photosynthesis raises oxygen in the day and crashes it at night. The dangerous window is dawn, roughly 2-7 AM, when nobody is watching.
@@ -72,7 +72,13 @@ Provisional until the farmer reports what sensors he already has:
 - Calibration solutions and a spare DO probe
 - Sampling kit: known-area cast net, hanging scale, phone camera light box for count/size photos
 
-Estimated $1,500-$2,500 installed per pond for the pilot. Buy-vs-build alternative: quote Eruvaka PondGuard Neo + PondMother + ShrimpTalk only if they service Belize and share data/API access. Skip AQ1 at pilot scale on price, and skip handheld-only meters like JALA Baruno (IDR 38,888,888) because spot checks do not protect oxygen at 4 AM.
+Pilot cost reconciled: 1-pond Tier B optical kit ~$1,300-1,549 landed Belize (customs/GST incl., verify); 3-5 buoys at $1,000-1,500 each = $3,000-7,500 per 10-acre pond before spares/consumables. Tier B BOM (1 pond, planning prices, verify before buying): RS485 optical DO+temp
+probe ~$364; 2x CT clamps ~$41; 100W solar + 20Ah LiFePO4 + controller ~$300;
+ESP32 4G board ~$30; SMS alarm RTU ~$82; IP67 enclosure ~$39; surge protector
+~$78; zero solution ~$18; mounting/siren/sealing ~$85. US hardware ~$1,037;
+landed Belize ~$1,300-1,549 after freight, duty (~13%), environmental tax (3%),
+GST (12.5%) — broker/HS-code dependent, LiFePO4 ships ocean or sourced locally.
+Galvanic probes (Atlas etc.) drift/biofoul in saltwater: optical RS-485 preferred for buoys. Buy-vs-build alternative: quote Eruvaka PondGuard Neo + PondMother + ShrimpTalk only if they service Belize and share data/API access. Skip AQ1 at pilot scale on price, and skip handheld-only meters like JALA Baruno (IDR 38,888,888) because spot checks do not protect oxygen at 4 AM.
 
 ## Phased plan
 
@@ -83,7 +89,7 @@ Estimated $1,500-$2,500 installed per pond for the pilot. Buy-vs-build alternati
 
 ## Status
 
-- Management software built and verified desktop and phone (390px), empty by default with labeled demo.
+- Management software lives in a Muse Space (desktop/phone verified there, empty by default, labeled demo); it is NOT in this repo. This repo holds gateway/ML/frontier code + docs. Public Space link may lag latest build until synced.
 - This repo is the public home for the project explanation, hardware plan, and gateway software.
 - Waiting on the farm operator: what sensors he already has, pond count and size, species, power and internet reliability, who records data, harvest history.
 - Next: email the farmer the hardware list and setup steps once the sensor answer lands.

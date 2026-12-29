@@ -191,7 +191,7 @@ at n=0:
   restore, because an untested backup is not a backup.
 - **APIs:** ingestion, records, estimates, alerts, and export APIs with
   per-device credentials, least-privilege roles, and audit log.
-- **Security:** encrypted transport, signed device messages, role-based
+- **Security (designed, NOT implemented):** encrypted transport, signed device messages, role-based
   access, secrets never in repo or chat, public demo data separated from
   private farm data, anonymized public copy.
 
@@ -324,3 +324,6 @@ calibration curves, and negative results are publishable research assets;
 farm identity and private data never publish without operator consent.
 Profit gates decide every level: no level scales because it is frontier,
 only because the last level paid.
+
+
+Audit 2026-12-28 fixes: P0 backup/fail-ON/sync/idempotency/DO+eDNA overrides fixed in code with regression tests. Biology fields (TAN/NH3, NO2, alkalinity, H2S, molt, PL PCR), BAHA/DOE/Aquaculture Act fields, pilot-agreement + business templates added. Portable stack is system of record (Pi SQLite + export); Muse/Space is optional copilot layer, farm owns raw records, CSV/SQLite export anytime.
